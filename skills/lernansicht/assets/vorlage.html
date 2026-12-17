@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lernansicht: THEMA</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --surface: #ffffff; --text: #1f2328; --muted: #5b6470;
+    --line: #e3e0d8; --accent: #2f6fde; --good: #1f8a4c; --warn: #c2410c; --note: #7c3aed;
+    --accent-soft: #e8f0fd; --good-soft: #e6f4ec; --warn-soft: #fdeee6; --note-soft: #f1eafd;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161a; --surface: #1c1f24; --text: #e8e6e1; --muted: #a0a7b1; --line: #2e333a;
+      --accent: #79a6f2; --good: #5cc98b; --warn: #f2945c; --note: #b494f5;
+      --accent-soft: #1e2a40; --good-soft: #1a3326; --warn-soft: #3a2519; --note-soft: #2a2140;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 18px 80px; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: .2em 0 .3em; }
+  h2 { font-size: 1.35rem; margin: 2.2em 0 .6em; padding-top: .6em; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.4em 0 .4em; }
+  .meta { color: var(--muted); font-size: .95rem; display: flex; gap: 14px; flex-wrap: wrap; }
+  .meta span { background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 2px 12px; }
+  nav.toc { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 18px; margin: 18px 0; }
+  nav.toc ol { margin: 0; padding-left: 1.2em; columns: 2; column-gap: 32px; }
+  @media (max-width: 600px) { nav.toc ol { columns: 1; } }
+  a { color: var(--accent); }
+  .one-liner { font-size: 1.25rem; font-weight: 600; background: var(--accent-soft); border-radius: var(--radius); padding: 16px 20px; }
+  figure { margin: 18px 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { color: var(--muted); font-size: .92rem; margin-top: 8px; }
+  .box { border-radius: var(--radius); padding: 12px 16px; margin: 14px 0; border-left: 5px solid; }
+  .box b.lbl { display: block; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+  .merke { background: var(--good-soft); border-color: var(--good); }
+  .achtung { background: var(--warn-soft); border-color: var(--warn); }
+  .beispiel { background: var(--note-soft); border-color: var(--note); }
+  .analogie { background: var(--accent-soft); border-color: var(--accent); }
+  dfn { font-style: normal; font-weight: 700; border-bottom: 1px dotted var(--muted); cursor: help; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--radius); overflow: hidden; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--accent-soft); }
+  .table-wrap { overflow-x: auto; }
+
+  /* Stepper */
+  .stepper { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .stepper .step { display: none; } .stepper .step.active { display: block; }
+  .stepper .ctrl { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+           border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button:disabled { opacity: .4; cursor: default; }
+
+  /* Karteikarten */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .card { perspective: 900px; min-height: 150px; cursor: pointer; }
+  .card-inner { position: relative; width: 100%; height: 100%; min-height: 150px; transition: transform .45s; transform-style: preserve-3d; }
+  .card.flipped .card-inner { transform: rotateY(180deg); }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: var(--radius); padding: 14px;
+          display: flex; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+  .front { background: var(--surface); font-weight: 600; }
+  .back { background: var(--good-soft); transform: rotateY(180deg); }
+  @media (prefers-reduced-motion: reduce) { .card-inner { transition: none; } }
+
+  /* Quiz */
+  .q { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 12px 0; }
+  .q .opts { display: grid; gap: 8px; margin-top: 8px; }
+  .q .opts button { text-align: left; }
+  .q .opts button.right { background: var(--good-soft); border-color: var(--good); }
+  .q .opts button.wrong { background: var(--warn-soft); border-color: var(--warn); }
+  .q .why { display: none; margin-top: 8px; color: var(--muted); }
+  .q.done .why { display: block; }
+  #score { font-weight: 700; }
+
+  .cheat { background: var(--surface); border: 2px dashed var(--line); border-radius: var(--radius); padding: 14px 20px; }
+
+  @media print {
+    body { background: #fff; color: #000; font-size: 12pt; }
+    nav.toc, .stepper .ctrl, .no-print { display: none; }
+    .stepper .step { display: block; margin-bottom: 10px; }
+    .card-inner { transform: none !important; min-height: 0; }
+    .face { position: static; transform: none; display: block; text-align: left; }
+    .q .why { display: block; }
+    h2 { break-before: auto; } figure, .box, .q { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>THEMA</h1>
+  <div class="meta"><span>Niveau: …</span><span>⏱ ca. 15 Min.</span></div>
+  <nav class="toc" aria-label="Inhalt"><ol>
+    <li><a href="#kurz">In einem Satz</a></li>
+    <li><a href="#analogie">Analogie</a></li>
+    <!-- weitere Abschnitte -->
+    <li><a href="#karten">Karteikarten</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+    <li><a href="#spick">Spickzettel</a></li>
+  </ol></nav>
+</header>
+
+<section id="kurz">
+  <h2>In einem Satz</h2>
+  <p class="one-liner">…</p>
+  <figure>
+    <pre class="mermaid">
+flowchart LR
+  A[Idee 1] --> B[Idee 2] --> C[Idee 3]
+    </pre>
+    <figcaption>Überblick: …</figcaption>
+  </figure>
+</section>
+
+<section id="analogie">
+  <h2>Stell dir vor …</h2>
+  <div class="box analogie"><b class="lbl">Analogie</b>…</div>
+  <p><small>Wo der Vergleich hinkt: …</small></p>
+</section>
+
+<!-- KERNIDEEN: je Abschnitt Bild zuerst, dann Stichpunkte, dann Box -->
+
+<section id="karten">
+  <h2>Karteikarten</h2>
+  <p class="no-print">Klick auf eine Karte, um sie umzudrehen.</p>
+  <div class="cards">
+    <div class="card" tabindex="0"><div class="card-inner">
+      <div class="face front">Frage?</div><div class="face back">Antwort.</div>
+    </div></div>
+  </div>
+</section>
+
+<section id="quiz">
+  <h2>Mini-Quiz</h2>
+  <p class="no-print">Punkte: <span id="score">0</span> / <span id="total">0</span></p>
+  <!-- data-answer = Index der richtigen Option (ab 0) -->
+  <div class="q" data-answer="1">
+    <b>1. Frage?</b>
+    <div class="opts"><button>Option A</button><button>Option B</button><button>Option C</button></div>
+    <p class="why">Erklärung, warum B stimmt.</p>
+  </div>
+</section>
+
+<section id="spick">
+  <h2>Spickzettel</h2>
+  <div class="cheat"><ul><li>…</li></ul></div>
+</section>
+
+</main>
+
+<script type="module">
+  // Mermaid nur laden, wenn Diagramme vorhanden sind
+  if (document.querySelector('.mermaid')) {
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+    const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+    mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral', fontSize: 16 });
+    await mermaid.run();
+  }
+</script>
+<script>
+  // Karteikarten umdrehen (Klick oder Enter/Leertaste)
+  document.querySelectorAll('.card').forEach(c => {
+    const flip = () => c.classList.toggle('flipped');
+    c.addEventListener('click', flip);
+    c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+  });
+
+  // Quiz mit Sofort-Feedback
+  const qs = document.querySelectorAll('.q');
+  let score = 0;
+  const total = document.getElementById('total'); if (total) total.textContent = qs.length;
+  qs.forEach(q => {
+    const right = +q.dataset.answer;
+    const btns = q.querySelectorAll('.opts button');
+    btns.forEach((b, i) => b.addEventListener('click', () => {
+      if (q.classList.contains('done')) return;
+      q.classList.add('done');
+      btns[right].classList.add('right');
+      if (i === right) { score++; document.getElementById('score').textContent = score; }
+      else b.classList.add('wrong');
+      btns.forEach(x => x.disabled = true);
+    }));
+  });
+
+  // Stepper: <div class="stepper"><div class="step">…</div>…<div class="ctrl">…</div></div>
+  document.querySelectorAll('.stepper').forEach(s => {
+    const steps = s.querySelectorAll('.step'); let i = 0;
+    const prev = s.querySelector('.prev'), next = s.querySelector('.next'), pos = s.querySelector('.pos');
+    const show = () => { steps.forEach((x, k) => x.classList.toggle('active', k === i));
+      if (pos) pos.textContent = `Schritt ${i + 1} / ${steps.length}`;
+      if (prev) prev.disabled = i === 0; if (next) next.disabled = i === steps.length - 1; };
+    prev && prev.addEventListener('click', () => { i--; show(); });
+    next && next.addEventListener('click', () => { i++; show(); });
+    show();
+  });
+</script>
+</body>
+</html>
