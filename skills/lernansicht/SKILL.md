@@ -14,8 +14,13 @@ Warum dieser Ansatz: Menschen verstehen Neues am schnellsten, wenn sie (1) zuers
 1. **Thema & Niveau klären** – Was genau soll verstanden werden, für wen (Schüler, Studium, Beruf, Laie)? Wenn es aus der Anfrage nicht hervorgeht: sinnvoll annehmen (Standard: interessierter Laie / Oberstufe) und das Niveau oben auf der Seite nennen. Nur nachfragen, wenn das Thema selbst unklar ist.
 2. **Quellen lesen** – Hat der Nutzer Unterlagen geschickt (PDF, Folien, Notizen), diese vollständig lesen und als Grundlage nehmen; Begriffe und Notation daraus übernehmen, damit die Lernansicht zur Prüfung passt.
 3. **Kern zerlegen** – Bevor du schreibst: Das Thema in 3–7 Kernideen zerlegen, die aufeinander aufbauen. Für jede Kernidee entscheiden, welche Visualisierung sie am besten trägt (siehe Tabelle unten). Das ist der wichtigste Schritt – eine gute Zerlegung macht die Seite übersichtlich.
-4. **Lernseite bauen** – nach der Seitenstruktur unten, als **eine eigenständige HTML-Datei**. Ausgangspunkt: `assets/vorlage.html` (enthält fertiges Layout, Farben, Karteikarten- und Quiz-Logik). Bausteine und Code-Muster: `references/bausteine.md`.
-5. **Prüfen** – Fachlich korrekt? Jede Kernidee hat ein Bild? Funktioniert das Quiz? Ist die Seite auf dem Handy lesbar? Wenn ein Browser verfügbar ist (z. B. Playwright), einen Screenshot machen und ansehen.
+4. **Lernseite bauen** – Hilfsdateien (Build-Skripte, Zwischenstände, Screenshots) in einen eigenen, neu angelegten Ordner legen (z. B. `mktemp -d`), nie in einen gemeinsam genutzten Ordner mit generischen Namen wie `build.py` – parallele Läufe überschreiben sich sonst gegenseitig.
+   Dann bauen – nach der Seitenstruktur unten, als **eine eigenständige HTML-Datei**. Ausgangspunkt: `assets/vorlage.html` (enthält fertiges Layout, Farben, Karteikarten- und Quiz-Logik). Bausteine und Code-Muster: `references/bausteine.md` (vor dem ersten SVG lesen).
+5. **Prüfen** – zuerst fachlich: Stimmen Zahlen, Formeln, Rechenwege, Quizlösungen (`data-answer`)? Dann technisch mit dem mitgelieferten Skript:
+   ```bash
+   node <skill-pfad>/scripts/pruefen.js lernansicht-<thema>.html <ordner-für-screenshots>
+   ```
+   Es meldet JS-Fehler, doppelte IDs, kaputte Sprungmarken, über den Rand laufende Elemente (Handy), nicht gerenderte Diagramme, und klickt Karteikarte + Quiz an. Danach die beiden Screenshots (Desktop/Handy) **ansehen** – das Skript findet keine überlappenden Beschriftungen in SVGs, das sieht man nur. Fehler beheben, einmal erneut prüfen, fertig. Mehr als zwei Prüfrunden lohnen sich selten; nicht jedes Pixel einzeln nachjustieren. Ohne Playwright: Skript überspringt sich selbst, dann HTML gründlich lesen.
 6. **Ausliefern** – Datei speichern (Name: `lernansicht-<thema>.html`) und dem Nutzer zeigen/schicken. Wenn ein Artifact-/Veröffentlichungs-Tool verfügbar ist, kann die Seite auch dort erscheinen. Im Chat danach nur eine kurze Zusammenfassung in Stichpunkten.
 
 ## Seitenstruktur (Reihenfolge)
@@ -53,7 +58,9 @@ Abschnitte, die zum Thema nicht passen, weglassen (z. B. keine Vergleichstabelle
 
 Grundsätze für Bilder:
 - **Jede Kernidee bekommt mindestens ein Bild.** Ein Abschnitt nur aus Text ist ein Warnsignal.
-- Bilder selbst als **Inline-SVG** oder **Mermaid** erzeugen – keine externen Bild-URLs, die kaputtgehen können, und keine erfundenen Fotos.
+- Bilder selbst als **Inline-SVG** zeichnen – das ist der Standard, weil es offline, im Druck und im Dunkelmodus zuverlässig funktioniert. Mermaid nur als Ausnahme für große Flussdiagramme, deren Layout von Hand mühsam wäre – es braucht Internet (CDN) und zeigt offline nur Quelltext. Keine externen Bild-URLs und keine erfundenen Fotos.
+- **Handy zuerst denken:** Ein SVG wird am Handy auf ~350 px Breite geschrumpft. Bei `viewBox`-Breite 600 wird Schrift 16 dort ~9 px – unlesbar. Daher Diagramme eher schmal/hochkant anlegen (viewBox-Breite ≤ 480, Schrift ≥ 16) oder breite Diagramme in `<div class="scroll-x">` mit `class="breit"` packen und in der Bildunterschrift „↔ seitlich wischen“ ergänzen. Das Prüfskript meldet zu kleine Beschriftungen.
+- SVG-Text: genug Abstand zu Linien und Rändern lassen (Text nie direkt auf eine Linie setzen), lange Beschriftungen auf zwei `<tspan>`-Zeilen umbrechen. Das ist der häufigste sichtbare Fehler.
 - Beschriftungen direkt ins Bild (nicht nur Legende), große Schrift, wenige Farben mit fester Bedeutung (z. B. Blau = Eingabe, Grün = Ergebnis, Rot = Achtung). Farbbedeutung einmal erklären.
 - Ein Bild zeigt *eine* Aussage. Lieber zwei einfache Bilder als ein überladenes.
 - Unter jedes Bild eine kurze Bildunterschrift, die sagt, *was man sehen soll*.
@@ -68,14 +75,16 @@ Grundsätze für Bilder:
 
 ## Technische Anforderungen an die HTML-Datei
 
-- Eine Datei, ohne Build-Schritt; läuft offline bis auf Mermaid (per CDN, `https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs`). Wenn Offline wichtig ist, alles als SVG zeichnen.
-- Responsive (Handy!), gut lesbar (≥ 17 px Fließtext, hoher Kontrast), heller und dunkler Modus über `prefers-color-scheme`.
+- Eine Datei, ohne Build-Schritt, möglichst komplett offline lauffähig (Bilder als SVG, Formeln als HTML/Unicode mit `<sup>`/`<sub>`; KaTeX/Mermaid per CDN nur wenn wirklich nötig).
+- **Alle `id`s eindeutig** – auch zwischen Abschnitten und Reglern/Interaktionen (z. B. Abschnitt `#licht` und Regler `#lichtRegler`, nie beide `#licht`). Doppelte IDs lassen Skripte still scheitern.
+- Responsive (Handy!): Formeln in `.formel` (bricht um), breite Diagramme in `<div class="scroll-x">`; gut lesbar (≥ 17 px Fließtext, hoher Kontrast), heller und dunkler Modus über `prefers-color-scheme`.
 - Druckansicht: interaktive Elemente aufgeklappt, Karteikarten zeigen beide Seiten.
 - Keine Tracking-/Fremdskripte außer Mermaid; Formeln bei Bedarf mit KaTeX per CDN.
 
 ## Varianten
 
-- **"Nur kurz" / Spickzettel**: Nur Abschnitte 2, 4 (stark gekürzt), 10 – eine Bildschirmseite.
-- **Prüfungsvorbereitung**: Karteikarten und Quiz ausbauen (12+ Karten, 8+ Fragen), Abschnitt "Typische Prüfungsfragen".
+- **"Nur kurz" / Spickzettel**: Abschnitte 2, 4 (stark gekürzt, je Regel/Idee ein Bild), 10 im Vordergrund – kompakt und druckbar. Aber **den Übungsteil nicht streichen**: Ein Spickzettel wird zum Lernen benutzt, und Verstehen entsteht erst beim Abrufen. Daher immer noch 4–6 Karteikarten und 3–5 Quizfragen in kompakter Form am Ende, und die Analogie als ein Satz in einer Box statt als eigener Abschnitt.
+- **Prüfungsvorbereitung** (Test, Klausur, Abi steht an): Karteikarten und Quiz ausbauen (12+ Karten, 8+ Fragen), Abschnitt "Typische Prüfungsfragen" mit aufklappbaren Musterlösungen.
+- **Kombination** (z. B. "Spickzettel fürs Abi"): Kompakte Erklärteile wie beim Spickzettel, Übungsteil wie bei Prüfungsvorbereitung.
 - **Kein HTML gewünscht** (z. B. "als PDF", "als Word"): gleiche Struktur, interaktive Teile werden zu Aufgaben mit Lösungsteil am Ende; Diagramme als Bilder einbetten. Ggf. passenden Dokument-Skill nutzen.
 - **Mehrere Themen / ganzes Kapitel**: Pro Unterthema ein Abschnitt mit eigenem Mini-Überblick; Inhaltsverzeichnis wird wichtiger.

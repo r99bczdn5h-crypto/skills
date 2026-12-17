@@ -35,6 +35,8 @@ Regeln:
 - `currentColor` bzw. CSS-Variablen nutzen, damit Dunkelmodus funktioniert: `style="fill:var(--accent)"`.
 - Schrift ≥ 14 (in viewBox-Einheiten bei Breite ~600), Beschriftung direkt am Objekt, Pfeile mit `marker`.
 - `role="img"` + `aria-label` für Barrierefreiheit.
+- Text mit mind. 8 Einheiten Abstand zu Linien/Pfeilen; lange Labels mit `<tspan x=".." dy="1.2em">` umbrechen. `marker`-IDs pro Seite eindeutig halten (z. B. `pf-atom`, `pf-dns`), wenn mehrere SVGs eigene `<defs>` haben.
+- Breite Diagramme (viele Spalten, Sequenzdiagramme): `<div class="scroll-x"><svg class="breit" …></div>` – am Handy wird dann gescrollt statt winzig skaliert.
 
 ### Aufbau / beschriftete Struktur (Beispiel: Atom)
 ```html
@@ -64,7 +66,8 @@ Horizontale Linie, Punkte als `<circle>`, Jahreszahl über, Ereignis unter der L
 ### Balken (maßstabsgetreu)
 Höhe = Wert / Maximalwert × verfügbare Höhe. Werte direkt an die Balken schreiben, keine Achse nötig, wenn es nur ums Verhältnis geht.
 
-## 4. Mermaid
+## 4. Mermaid (Ausnahme – braucht Internet)
+Nur für große Fluss-/Sequenzdiagramme, deren Layout per Hand zu aufwendig wäre. Offline erscheint nur der Quelltext.
 ```html
 <pre class="mermaid">
 flowchart TD
@@ -128,8 +131,10 @@ Erste Spalte = Merkmal, das den Unterschied ausmacht. Die wichtigste Unterscheid
 ```
 Gute Falschantworten (Distraktoren) sind die typischen Missverständnisse aus dem Abschnitt "Häufige Fehler" – so testet das Quiz echtes Verständnis. Position der richtigen Antwort variieren.
 
-## 9. Formeln (KaTeX)
-Nur einbinden, wenn Formeln vorkommen:
+## 9. Formeln
+Standard (offline): HTML mit `<sup>`, `<sub>`, Unicode (′ · − ⇒ √ ²) in `<div class="formel">`. Brüche: `<span style="display:inline-flex;flex-direction:column;text-align:center"><span style="border-bottom:1px solid">Zähler</span><span>Nenner</span></span>`.
+
+KaTeX per CDN nur bei vielen/komplexen Formeln:
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16/dist/katex.min.js"></script>
