@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: internet-tcp-ip-dns
+expected_outcome: |
+  Eine verständliche HTML-Lernseite zu TCP/IP und DNS mit Diagrammen (z. B. Ablauf eines Seitenaufrufs), Analogie, Karteikarten und Quiz.

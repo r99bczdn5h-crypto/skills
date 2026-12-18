@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: ableitungen-spickzettel-abi
+expected_outcome: |
+  Ein kompakter HTML-Spickzettel zu den Ableitungsregeln mit korrekten Formeln, je einem Beispiel pro Regel und mindestens einer Visualisierung (z. B. Tangente/Steigung).
